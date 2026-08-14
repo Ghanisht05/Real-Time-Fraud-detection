@@ -1,0 +1,30 @@
+groups:
+  - name: fraud-engine
+    rules:
+      - alert: DecisionLatencyBudgetBreached
+        expr: histogram_quantile(0.99, sum(rate(fraud_decision_latency_seconds_bucket[5m])) by (le)) > 0.05
+        for: 2m
+        labels: {severity: page}
+        annotations:
+          summary: "p99 decision latency above the 50ms budget"
+
+      - alert: FeatureDriftDetected
+        expr: fraud_psi > 0.2
+        for: 5m
+        labels: {severity: ticket}
+        annotations:
+          summary: "PSI above 0.2 on {{ $labels.target }} - population has shifted"
+
+      - alert: ReviewQueueOverCapacity
+        expr: sum(rate(fraud_decisions_total{decision="REVIEW"}[10m])) / sum(rate(fraud_decisions_total[10m])) > 0.02
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Review rate above twice the configured analyst capacity"
+
+      - alert: DecisionErrors
+        expr: sum(rate(fraud_errors_total[5m])) > 0
+        for: 1m
+        labels: {severity: page}
+        annotations:
+          summary: "Errors on the decision path"

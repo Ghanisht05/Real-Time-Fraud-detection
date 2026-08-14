@@ -1,0 +1,17 @@
+# Candidate cost assumptions for the policy_v2 backtest.
+#
+# The hypothesis being tested: the fraud team can work 2% of volume rather than
+# 1%, and false declines hurt more than we previously assumed.  If that is
+# true, the optimiser should buy more recall with review capacity.
+currency: INR
+
+chargeback_multiplier: 1.15
+margin: 0.02
+friction_rate: 7.5
+review_cost: 45.0
+review_catch_rate: 0.85
+review_false_positive_friction: 0.15
+annual_volume: 50000000
+
+# The change under test.
+review_capacity_rate: 0.02

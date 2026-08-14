@@ -1,0 +1,246 @@
+{
+  "policy_version": "policy_v1",
+  "thresholds": {
+    "band_edges": [
+      [
+        "micro",
+        0.0,
+        1000.0
+      ],
+      [
+        "standard",
+        1000.0,
+        10000.0
+      ],
+      [
+        "high",
+        10000.0,
+        100000.0
+      ],
+      [
+        "premium",
+        100000.0,
+        Infinity
+      ]
+    ],
+    "bands": {
+      "micro": {
+        "band": "micro",
+        "review_threshold": 0.1189,
+        "decline_threshold": 0.3125,
+        "expected_cost_per_txn": -9.872010697684429,
+        "baseline_cost_per_txn": -6.7183847602651285,
+        "review_rate": 0.0002238099337178273,
+        "decline_rate": 0.006662649565292244,
+        "rows": 58085
+      },
+      "standard": {
+        "band": "standard",
+        "review_threshold": 0.0398,
+        "decline_threshold": 0.3933,
+        "expected_cost_per_txn": -45.200505615842644,
+        "baseline_cost_per_txn": -25.184124301297363,
+        "review_rate": 0.005228167559543019,
+        "decline_rate": 0.0031143096882463046,
+        "rows": 61972
+      },
+      "high": {
+        "band": "high",
+        "review_threshold": 0.0398,
+        "decline_threshold": 0.6759,
+        "expected_cost_per_txn": -329.70722482062774,
+        "baseline_cost_per_txn": 511.65624427503735,
+        "review_rate": 0.01674140508221226,
+        "decline_rate": 0.02929745889387145,
+        "rows": 3345
+      },
+      "premium": {
+        "band": "premium",
+        "review_threshold": 0.1189,
+        "decline_threshold": 0.3125,
+        "expected_cost_per_txn": 0.0,
+        "baseline_cost_per_txn": 0.0,
+        "review_rate": 0.0,
+        "decline_rate": 0.0,
+        "rows": 16
+      }
+    },
+    "costs_version": "chargeback=1.15,friction=7.5",
+    "annual_volume": 50000000,
+    "fitted_on": "validation"
+  },
+  "hybrid_lift": [
+    {
+      "strategy": "rules_only",
+      "review_rate": 0.018643957931582102,
+      "decline_rate": 0.0037838888978917176,
+      "fraud_recall": 0.09034653465346534,
+      "value_detection_rate": 0.08257521387213129,
+      "precision": 0.026372832369942197,
+      "alert_to_fraud_ratio": 37.917808219178085,
+      "cost_per_txn": 71.38925610628108,
+      "expected_annual_cost": 3569462805.314054,
+      "annual_saving_vs_approve_all": 157891100.88277242
+    },
+    {
+      "strategy": "model_only",
+      "review_rate": 0.002690045212205675,
+      "decline_rate": 0.0048048096711986905,
+      "fraud_recall": 0.7660891089108911,
+      "value_detection_rate": 0.9540083766404248,
+      "precision": 0.6691891891891892,
+      "alert_to_fraud_ratio": 1.494345718901454,
+      "cost_per_txn": -35.164238246649596,
+      "expected_annual_cost": -1758211912.3324797,
+      "annual_saving_vs_approve_all": 5485565818.529306
+    },
+    {
+      "strategy": "hybrid",
+      "review_rate": 0.0208073376654945,
+      "decline_rate": 0.008402340015232787,
+      "fraud_recall": 0.7722772277227723,
+      "value_detection_rate": 0.9598254249233314,
+      "precision": 0.17309292649098473,
+      "alert_to_fraud_ratio": 5.777243589743589,
+      "cost_per_txn": -30.75602789544475,
+      "expected_annual_cost": -1537801394.7722375,
+      "annual_saving_vs_approve_all": 5265155300.969064
+    }
+  ],
+  "rule_breakdown": [
+    {
+      "rule_id": "R100",
+      "action": "APPROVE",
+      "description": "Trusted low-value repeat purchase on an established card",
+      "fire_rate": 0.2340987538284529,
+      "fired": 28892,
+      "frauds_hit": 38,
+      "precision": 0.0013152429738335872,
+      "recall_of_all_fraud": 0.04702970297029703,
+      "fraud_value_hit": 22376.91
+    },
+    {
+      "rule_id": "R002",
+      "action": "REVIEW",
+      "description": "Improbable travel: implied speed and distance both far beyond a plausible journey",
+      "fire_rate": 0.008215981461375164,
+      "fired": 1014,
+      "frauds_hit": 14,
+      "precision": 0.013806706114398421,
+      "recall_of_all_fraud": 0.017326732673267328,
+      "fraud_value_hit": 44251.130000000005
+    },
+    {
+      "rule_id": "R005",
+      "action": "REVIEW",
+      "description": "Card-testing pattern: rapid low-value authorisations across many merchants",
+      "fire_rate": 0.00794049490349868,
+      "fired": 980,
+      "frauds_hit": 11,
+      "precision": 0.011224489795918367,
+      "recall_of_all_fraud": 0.013613861386138614,
+      "fraud_value_hit": 2945.32
+    },
+    {
+      "rule_id": "R009",
+      "action": "REVIEW",
+      "description": "Aggregate spend ceiling: single authorisation over 5,000 on a card already over 20,000 today",
+      "fire_rate": 0.006109319548202045,
+      "fired": 754,
+      "frauds_hit": 23,
+      "precision": 0.03050397877984085,
+      "recall_of_all_fraud": 0.028465346534653466,
+      "fraud_value_hit": 722537.1499999999
+    },
+    {
+      "rule_id": "R001",
+      "action": "DECLINE",
+      "description": "Blocklisted card BIN",
+      "fire_rate": 0.003273428511238231,
+      "fired": 404,
+      "frauds_hit": 1,
+      "precision": 0.0024752475247524753,
+      "recall_of_all_fraud": 0.0012376237623762376,
+      "fraud_value_hit": 26707.31
+    },
+    {
+      "rule_id": "R006",
+      "action": "REVIEW",
+      "description": "Device seen on an unusual number of distinct cards",
+      "fire_rate": 0.00196081608841498,
+      "fired": 242,
+      "frauds_hit": 2,
+      "precision": 0.008264462809917356,
+      "recall_of_all_fraud": 0.0024752475247524753,
+      "fraud_value_hit": 9560.3
+    },
+    {
+      "rule_id": "R010",
+      "action": "REVIEW",
+      "description": "Keyed card-not-present authorisation in a high-risk merchant category at night",
+      "fire_rate": 0.0019040982676757038,
+      "fired": 235,
+      "frauds_hit": 17,
+      "precision": 0.07234042553191489,
+      "recall_of_all_fraud": 0.02103960396039604,
+      "fraud_value_hit": 288450.54000000004
+    },
+    {
+      "rule_id": "R004",
+      "action": "DECLINE",
+      "description": "Card linked to an identity cluster with confirmed fraud",
+      "fire_rate": 0.00026738401205658816,
+      "fired": 33,
+      "frauds_hit": 0,
+      "precision": 0.0,
+      "recall_of_all_fraud": 0.0,
+      "fraud_value_hit": 0.0
+    },
+    {
+      "rule_id": "R003",
+      "action": "DECLINE",
+      "description": "Velocity ceiling breach: more than 12 authorisations on the card within the hour",
+      "fire_rate": 0.00024307637459689834,
+      "fired": 30,
+      "frauds_hit": 21,
+      "precision": 0.7,
+      "recall_of_all_fraud": 0.02599009900990099,
+      "fraud_value_hit": 9785.419999999998
+    },
+    {
+      "rule_id": "R900",
+      "action": "FLAG",
+      "description": "Shared NAT IP observed across several cards (monitoring only)",
+      "fire_rate": 0.0001377432789382424,
+      "fired": 17,
+      "frauds_hit": 0,
+      "precision": 0.0,
+      "recall_of_all_fraud": 0.0,
+      "fraud_value_hit": 0.0
+    },
+    {
+      "rule_id": "R007",
+      "action": "REVIEW",
+      "description": "High-value cross-border transaction",
+      "fire_rate": 2.4307637459689834e-05,
+      "fired": 3,
+      "frauds_hit": 3,
+      "precision": 1.0,
+      "recall_of_all_fraud": 0.0037128712871287127,
+      "fraud_value_hit": 149262.71000000002
+    },
+    {
+      "rule_id": "R008",
+      "action": "REVIEW",
+      "description": "Dormant card presents a high-value authorisation",
+      "fire_rate": 0.0,
+      "fired": 0,
+      "frauds_hit": 0,
+      "precision": 0.0,
+      "recall_of_all_fraud": 0.0,
+      "fraud_value_hit": 0.0
+    }
+  ],
+  "test_rows": 123418,
+  "test_frauds": 808
+}

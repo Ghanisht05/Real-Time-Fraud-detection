@@ -1,0 +1,30 @@
+# Business cost parameters for expected-value threshold selection.
+# These are the numbers a risk team argues about; they are config, not code.
+currency: INR
+
+# A missed fraud costs the amount plus scheme fees and handling.
+chargeback_multiplier: 1.15
+
+# Contribution margin retained on an approved legitimate transaction.
+margin: 0.02
+
+# Falsely declining a good customer costs far more than the lost margin:
+# this multiplier converts one false decline into lost lifetime value,
+# expressed as a multiple of the (margin x amount) that was lost.
+friction_rate: 6.0
+
+# Fully loaded cost of one manual review (analyst time, tooling, SLA).
+review_cost: 45.0
+
+# A manual review is not perfect.
+review_catch_rate: 0.85
+
+# Reviewing a good customer still adds friction (delay, step-up auth), but
+# only a fraction of the pain of an outright decline.
+review_false_positive_friction: 0.15
+
+# Used to extrapolate per-transaction expected loss to an annual figure.
+annual_volume: 50000000
+
+# What the fraud operations team can actually work per day.
+review_capacity_rate: 0.01

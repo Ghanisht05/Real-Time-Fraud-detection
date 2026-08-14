@@ -1,0 +1,13 @@
+rule_id,action,description,fire_rate,fired,frauds_hit,precision,recall_of_all_fraud,fraud_value_hit
+R100,APPROVE,Trusted low-value repeat purchase on an established card,0.2340987538284529,28892,38,0.0013152429738335872,0.04702970297029703,22376.91
+R002,REVIEW,Improbable travel: implied speed and distance both far beyond a plausible journey,0.008215981461375164,1014,14,0.013806706114398421,0.017326732673267328,44251.130000000005
+R005,REVIEW,Card-testing pattern: rapid low-value authorisations across many merchants,0.00794049490349868,980,11,0.011224489795918367,0.013613861386138614,2945.32
+R009,REVIEW,"Aggregate spend ceiling: single authorisation over 5,000 on a card already over 20,000 today",0.006109319548202045,754,23,0.03050397877984085,0.028465346534653466,722537.1499999999
+R001,DECLINE,Blocklisted card BIN,0.003273428511238231,404,1,0.0024752475247524753,0.0012376237623762376,26707.31
+R006,REVIEW,Device seen on an unusual number of distinct cards,0.00196081608841498,242,2,0.008264462809917356,0.0024752475247524753,9560.3
+R010,REVIEW,Keyed card-not-present authorisation in a high-risk merchant category at night,0.0019040982676757038,235,17,0.07234042553191489,0.02103960396039604,288450.54000000004
+R004,DECLINE,Card linked to an identity cluster with confirmed fraud,0.00026738401205658816,33,0,0.0,0.0,0.0
+R003,DECLINE,Velocity ceiling breach: more than 12 authorisations on the card within the hour,0.00024307637459689834,30,21,0.7,0.02599009900990099,9785.419999999998
+R900,FLAG,Shared NAT IP observed across several cards (monitoring only),0.0001377432789382424,17,0,0.0,0.0,0.0
+R007,REVIEW,High-value cross-border transaction,2.4307637459689834e-05,3,3,1.0,0.0037128712871287127,149262.71000000002
+R008,REVIEW,Dormant card presents a high-value authorisation,0.0,0,0,0.0,0.0,0.0

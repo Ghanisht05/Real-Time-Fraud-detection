@@ -1,0 +1,69 @@
+{
+  "band_edges": [
+    [
+      "micro",
+      0.0,
+      1000.0
+    ],
+    [
+      "standard",
+      1000.0,
+      10000.0
+    ],
+    [
+      "high",
+      10000.0,
+      100000.0
+    ],
+    [
+      "premium",
+      100000.0,
+      Infinity
+    ]
+  ],
+  "bands": {
+    "micro": {
+      "band": "micro",
+      "review_threshold": 0.1189,
+      "decline_threshold": 0.3125,
+      "expected_cost_per_txn": -9.872010697684429,
+      "baseline_cost_per_txn": -6.7183847602651285,
+      "review_rate": 0.0002238099337178273,
+      "decline_rate": 0.006662649565292244,
+      "rows": 58085
+    },
+    "standard": {
+      "band": "standard",
+      "review_threshold": 0.0398,
+      "decline_threshold": 0.3933,
+      "expected_cost_per_txn": -45.200505615842644,
+      "baseline_cost_per_txn": -25.184124301297363,
+      "review_rate": 0.005228167559543019,
+      "decline_rate": 0.0031143096882463046,
+      "rows": 61972
+    },
+    "high": {
+      "band": "high",
+      "review_threshold": 0.0398,
+      "decline_threshold": 0.6759,
+      "expected_cost_per_txn": -329.70722482062774,
+      "baseline_cost_per_txn": 511.65624427503735,
+      "review_rate": 0.01674140508221226,
+      "decline_rate": 0.02929745889387145,
+      "rows": 3345
+    },
+    "premium": {
+      "band": "premium",
+      "review_threshold": 0.1189,
+      "decline_threshold": 0.3125,
+      "expected_cost_per_txn": 0.0,
+      "baseline_cost_per_txn": 0.0,
+      "review_rate": 0.0,
+      "decline_rate": 0.0,
+      "rows": 16
+    }
+  },
+  "costs_version": "chargeback=1.15,friction=7.5",
+  "annual_volume": 50000000,
+  "fitted_on": "validation"
+}

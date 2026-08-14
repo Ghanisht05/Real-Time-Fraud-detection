@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push: {branches: [main]}
+  pull_request: {branches: [main]}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --extra dev
+
+      - name: Lint
+        run: uv run ruff check src tests
+
+      - name: Type check (strict)
+        run: uv run mypy
+
+      # The feature-parity and leakage tests are the gate: if offline and
+      # online features diverge, or a feature can see the future, the build
+      # fails before anything else runs.
+      - name: Feature parity + leakage gate
+        run: uv run pytest tests/test_feature_parity.py tests/test_leakage.py -q
+
+      - name: Full test suite
+        run: uv run pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t fraud-engine:ci .
+      - name: Validate compose file
+        run: docker compose config --quiet

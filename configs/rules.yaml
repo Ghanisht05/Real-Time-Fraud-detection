@@ -1,0 +1,189 @@
+# Declarative rules that run alongside the model.
+#
+# `field:`   -> a raw transaction attribute
+# `feature:` -> a value from the shared feature registry (same numbers the
+#               model sees, so a rule and the model cannot disagree about
+#               what "velocity" means)
+#
+# Lower priority number wins.  FLAG rules are logged but never decide.
+# Priority bands: 1-9 hard declines, 10 trusted override (so an allowlist can
+# never release a blocklisted BIN), 20+ review rules, 90+ monitoring only.
+version: rules_v1
+
+rules:
+  - id: R100
+    description: "Trusted low-value repeat purchase on an established card"
+    action: APPROVE
+    priority: 10
+    tags: [override, trusted]
+    when:
+      all:
+        - feature: card_txn_count_30d
+          op: ">="
+          value: 25
+        - feature: graph_component_fraud_rate
+          op: "<="
+          value: 0.0
+        - field: amount
+          op: "<"
+          value: 1500
+        - feature: card_amount_zscore_30d
+          op: "<"
+          value: 2.0
+        - field: entry_mode
+          op: "!="
+          value: ecom_keyed
+
+  - id: R001
+    description: "Blocklisted card BIN"
+    action: DECLINE
+    priority: 1
+    tags: [hard_decline, blocklist]
+    when:
+      field: card_bin
+      op: in
+      value: ["601199"]
+
+  - id: R002
+    description: "Improbable travel: implied speed and distance both far beyond a plausible journey"
+    action: REVIEW
+    priority: 20
+    tags: [geo]
+    when:
+      all:
+        - feature: card_implied_kmh_since_last_txn
+          op: ">"
+          value: 1400.0
+        - feature: card_seconds_since_last_txn
+          op: ">"
+          value: 0.0
+        - feature: card_seconds_since_last_txn
+          op: "<"
+          value: 21600.0
+        - feature: card_km_since_last_txn
+          op: ">"
+          value: 1500.0
+
+  - id: R003
+    description: "Velocity ceiling breach: more than 12 authorisations on the card within the hour"
+    action: DECLINE
+    priority: 3
+    tags: [hard_decline, velocity]
+    when:
+      feature: card_txn_count_1h
+      op: ">="
+      value: 12.0
+
+  - id: R004
+    description: "Card linked to an identity cluster with confirmed fraud"
+    action: DECLINE
+    priority: 4
+    tags: [hard_decline, graph]
+    when:
+      all:
+        - feature: graph_component_fraud_rate
+          op: ">"
+          value: 0.25
+        - feature: graph_component_size
+          op: ">"
+          value: 5.0
+
+  - id: R005
+    description: "Card-testing pattern: rapid low-value authorisations across many merchants"
+    action: REVIEW
+    priority: 20
+    tags: [velocity, card_testing]
+    when:
+      all:
+        - feature: card_txn_count_1h
+          op: ">="
+          value: 6.0
+        - field: amount
+          op: "<"
+          value: 400.0
+        - feature: card_distinct_merchant_30d
+          op: ">="
+          value: 10.0
+
+  - id: R006
+    description: "Device seen on an unusual number of distinct cards"
+    action: REVIEW
+    priority: 21
+    tags: [fanout]
+    when:
+      feature: device_distinct_card_30d
+      op: ">="
+      value: 4.0
+
+  - id: R007
+    description: "High-value cross-border transaction"
+    action: REVIEW
+    priority: 22
+    tags: [geo, amount]
+    when:
+      all:
+        - feature: is_cross_border
+          op: ">"
+          value: 0.5
+        - field: amount
+          op: ">="
+          value: 40000.0
+
+  - id: R008
+    description: "Dormant card presents a high-value authorisation"
+    action: REVIEW
+    priority: 23
+    tags: [dormant]
+    when:
+      all:
+        - feature: card_txn_count_30d
+          op: "=="
+          value: 0.0
+        - field: amount
+          op: ">="
+          value: 25000.0
+
+  - id: R009
+    description: "Aggregate spend ceiling: single authorisation over 5,000 on a card already over 20,000 today"
+    action: REVIEW
+    priority: 24
+    tags: [velocity, amount, known_threshold]
+    when:
+      all:
+        - field: amount
+          op: ">="
+          value: 5000.0
+        - feature: card_amount_sum_24h
+          op: ">"
+          value: 75000.0
+
+  - id: R010
+    description: "Keyed card-not-present authorisation in a high-risk merchant category at night"
+    action: REVIEW
+    priority: 25
+    tags: [mcc, night]
+    when:
+      all:
+        - feature: is_high_risk_mcc
+          op: ">"
+          value: 0.5
+        - feature: is_night
+          op: ">"
+          value: 0.5
+        - field: entry_mode
+          op: "=="
+          value: ecom_keyed
+        - field: amount
+          op: ">="
+          value: 5000.0
+
+  - id: R900
+    description: "Shared NAT IP observed across several cards (monitoring only)"
+    action: FLAG
+    priority: 90
+    tags: [monitoring]
+    when:
+      feature: ip_distinct_card_7d
+      op: ">="
+      value: 6.0
+

@@ -1,0 +1,13 @@
+# Local environment and caches - machine-specific, regenerable, never useful to a cloner
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# 231 MB - exceeds GitHub's 100 MB hard per-file limit.
+# It is derived data: regenerate in ~80s with `python -m training.build_features`
+# (its input, data/raw/transactions.parquet, IS committed).
+data/features/features.parquet

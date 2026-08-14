@@ -1,0 +1,124 @@
+name: fraud-engine
+
+# Whole stack on a 16GB CPU-only box.  Memory limits are deliberate: the point
+# is that this runs on a laptop, so nothing is allowed to be greedy.
+
+services:
+  redpanda:
+    image: redpandadata/redpanda:v24.1.7
+    command:
+      - redpanda start
+      - --smp 1
+      - --memory 1G
+      - --reserve-memory 0M
+      - --overprovisioned
+      - --node-id 0
+      - --check=false
+      - --kafka-addr PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:19092
+      - --advertise-kafka-addr PLAINTEXT://redpanda:29092,OUTSIDE://localhost:19092
+    ports: ["19092:19092", "9644:9644"]
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 1500m
+
+  redis:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--maxmemory", "2gb", "--maxmemory-policy", "volatile-ttl", "--save", ""]
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 2200m
+
+  api:
+    build: .
+    command: ["python", "-m", "serving.app"]
+    environment:
+      FRAUD_REDIS_BACKEND: real
+      FRAUD_REDIS_URL: redis://redis:6379/0
+      FRAUD_BUS_BACKEND: kafka
+      FRAUD_KAFKA_BROKERS: redpanda:29092
+      FRAUD_MLFLOW_TRACKING_URI: http://mlflow:5000
+      FRAUD_LOG_JSON: "true"
+    ports: ["8080:8080"]
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data
+      - ./configs:/app/configs
+      - ./reports:/app/reports
+    depends_on:
+      redis: {condition: service_healthy}
+      redpanda: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx,sys; sys.exit(0 if httpx.get('http://localhost:8080/healthz').status_code==200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 3g
+
+  scorer:
+    build: .
+    command: ["python", "-m", "serving.consumer", "--timeout", "3600"]
+    environment:
+      FRAUD_REDIS_BACKEND: real
+      FRAUD_REDIS_URL: redis://redis:6379/0
+      FRAUD_BUS_BACKEND: kafka
+      FRAUD_KAFKA_BROKERS: redpanda:29092
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data
+      - ./configs:/app/configs
+    depends_on:
+      api: {condition: service_started}
+    mem_limit: 2g
+
+  mlflow:
+    build: .
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000",
+              "--backend-store-uri", "sqlite:////app/artifacts/mlflow.db",
+              "--default-artifact-root", "file:///app/artifacts/mlruns"]
+    ports: ["5000:5000"]
+    volumes: ["./artifacts:/app/artifacts"]
+    mem_limit: 1g
+
+  dashboard:
+    build: .
+    command: ["streamlit", "run", "dashboards/streamlit_app.py",
+              "--server.port=8501", "--server.address=0.0.0.0", "--server.headless=true"]
+    ports: ["8501:8501"]
+    environment:
+      FRAUD_REDIS_BACKEND: real
+      FRAUD_REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data
+      - ./reports:/app/reports
+      - ./configs:/app/configs
+    mem_limit: 1g
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    volumes: ["./dashboards/prometheus:/etc/prometheus"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=6h"]
+    ports: ["9090:9090"]
+    mem_limit: 700m
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_USERS_DEFAULT_THEME: light
+    volumes:
+      - ./dashboards/grafana:/etc/grafana/provisioning/dashboards
+      - ./dashboards/grafana/datasources:/etc/grafana/provisioning/datasources
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+    mem_limit: 500m
+

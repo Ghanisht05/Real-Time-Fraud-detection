@@ -1,0 +1,90 @@
+{
+  "title": "Fraud decisioning engine",
+  "uid": "fraud-engine",
+  "timezone": "browser",
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Decision latency percentiles (budget: p99 < 50ms)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "s", "custom": { "lineWidth": 2 } } },
+      "targets": [
+        { "expr": "histogram_quantile(0.50, sum(rate(fraud_decision_latency_seconds_bucket[1m])) by (le))", "legendFormat": "p50" },
+        { "expr": "histogram_quantile(0.95, sum(rate(fraud_decision_latency_seconds_bucket[1m])) by (le))", "legendFormat": "p95" },
+        { "expr": "histogram_quantile(0.99, sum(rate(fraud_decision_latency_seconds_bucket[1m])) by (le))", "legendFormat": "p99" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Where the time goes (p99 per stage)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        { "expr": "histogram_quantile(0.99, sum(rate(fraud_stage_latency_seconds_bucket[1m])) by (le, stage))", "legendFormat": "{{stage}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Decisions per second",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "sum(rate(fraud_decisions_total[1m])) by (decision)", "legendFormat": "{{decision}}" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Review rate",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "thresholds": { "steps": [
+        { "color": "green", "value": null }, { "color": "orange", "value": 0.015 }, { "color": "red", "value": 0.03 }
+      ] } } },
+      "targets": [
+        { "expr": "sum(rate(fraud_decisions_total{decision=\"REVIEW\"}[5m])) / sum(rate(fraud_decisions_total[5m]))" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Decline rate",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "percentunit" } },
+      "targets": [
+        { "expr": "sum(rate(fraud_decisions_total{decision=\"DECLINE\"}[5m])) / sum(rate(fraud_decisions_total[5m]))" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Rule hits per second",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        { "expr": "sum(rate(fraud_rule_hits_total[1m])) by (rule_id)", "legendFormat": "{{rule_id}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "PSI (alert above 0.2)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "fieldConfig": { "defaults": { "thresholds": { "steps": [
+        { "color": "green", "value": null }, { "color": "orange", "value": 0.1 }, { "color": "red", "value": 0.2 }
+      ] } } },
+      "targets": [{ "expr": "fraud_psi", "legendFormat": "{{target}}" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Champion minus challenger score",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "targets": [
+        { "expr": "histogram_quantile(0.50, sum(rate(fraud_champion_challenger_delta_bucket[5m])) by (le))", "legendFormat": "median delta" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Errors",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "targets": [{ "expr": "sum(rate(fraud_errors_total[5m])) by (stage)", "legendFormat": "{{stage}}" }]
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

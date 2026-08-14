@@ -1,0 +1,18 @@
+# Production policy: LightGBM champion, logistic-regression challenger in
+# shadow mode, cost-optimised amount-banded thresholds.
+version: policy_v1
+
+champion: lgbm_v1
+challenger: logreg_v1
+
+# Fitted by `make thresholds` from configs/costs.yaml on the validation window.
+thresholds: artifacts/thresholds.json
+rules: configs/rules.yaml
+
+shadow_enabled: true
+reason_codes_enabled: true
+reason_code_top_k: 3
+
+# If the model cannot be scored, fail closed to manual review rather than
+# silently approving.
+fallback_decision: REVIEW

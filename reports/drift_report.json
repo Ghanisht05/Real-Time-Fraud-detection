@@ -1,0 +1,126 @@
+{
+  "days": 20,
+  "drift_after_day": 10,
+  "alert_threshold": 0.2,
+  "drift_injected_at": "2025-01-11 00:00:16.925000+00:00",
+  "detected_at": "2025-01-11 00:38:21.601000+00:00",
+  "minutes_to_detect": 38.1,
+  "transactions_to_detect": 91000,
+  "psi_before_vs_after": [
+    {
+      "feature": "card_distinct_merchant_30d",
+      "psi": 1.2431053786157746,
+      "status": "alert",
+      "baseline_mean": 6.4738183503243745,
+      "current_mean": 14.520050247447019
+    },
+    {
+      "feature": "card_amount_zscore_30d",
+      "psi": 0.3115876042155904,
+      "status": "alert",
+      "baseline_mean": 0.720342263769761,
+      "current_mean": 0.21522784014639254
+    },
+    {
+      "feature": "card_implied_kmh_since_last_txn",
+      "psi": 0.3034584726380595,
+      "status": "alert",
+      "baseline_mean": 657.1292345104371,
+      "current_mean": 463.94763696772617
+    },
+    {
+      "feature": "device_distinct_card_30d",
+      "psi": 0.2855113982748338,
+      "status": "alert",
+      "baseline_mean": 0.9112493931771041,
+      "current_mean": 1.0065191730829623
+    },
+    {
+      "feature": "card_amount_sum_24h",
+      "psi": 0.0026478638768865745,
+      "status": "stable",
+      "baseline_mean": 5918.145733373052,
+      "current_mean": 6318.911209512364
+    },
+    {
+      "feature": "card_txn_count_24h",
+      "psi": 0.002253991102877103,
+      "status": "stable",
+      "baseline_mean": 2.8030804536828633,
+      "current_mean": 2.9016384566236746
+    },
+    {
+      "feature": "hour_sin",
+      "psi": 0.0007235479050982393,
+      "status": "stable",
+      "baseline_mean": -0.2330100072782324,
+      "current_mean": -0.23510581770062283
+    },
+    {
+      "feature": "amount",
+      "psi": 0.0005067461562502266,
+      "status": "stable",
+      "baseline_mean": 2119.2570156449974,
+      "current_mean": 2176.8576913247357
+    },
+    {
+      "feature": "amount_log",
+      "psi": 0.0005066274130848635,
+      "status": "stable",
+      "baseline_mean": 7.019021431915955,
+      "current_mean": 7.033468272431349
+    },
+    {
+      "feature": "card_txn_count_1h",
+      "psi": 0.00020266572830477192,
+      "status": "stable",
+      "baseline_mean": 0.9114921223354958,
+      "current_mean": 0.87747853112851
+    },
+    {
+      "feature": "te_merchant_id",
+      "psi": 0.00016018178676964343,
+      "status": "stable",
+      "baseline_mean": 0.013191343089911451,
+      "current_mean": 0.013172317512578012
+    },
+    {
+      "feature": "is_cross_border",
+      "psi": 0.0,
+      "status": "stable",
+      "baseline_mean": 0.0182267531665122,
+      "current_mean": 0.0203913669688011
+    },
+    {
+      "feature": "graph_component_fraud_rate",
+      "psi": 0.0,
+      "status": "stable",
+      "baseline_mean": 2.761830302852242e-06,
+      "current_mean": 0.00020546843605925155
+    },
+    {
+      "feature": "is_high_risk_mcc",
+      "psi": 0.0,
+      "status": "stable",
+      "baseline_mean": 0.15497153448960677,
+      "current_mean": 0.15411021950770498
+    }
+  ],
+  "final_psi": {
+    "amount": 0.0033485033856905746,
+    "amount_log": 0.0033485033856905746,
+    "card_txn_count_1h": 0.00032268485053228924,
+    "card_txn_count_24h": 0.0010936223630078948,
+    "card_amount_sum_24h": 0.001964922732117044,
+    "card_amount_zscore_30d": 0.0050246436100426705,
+    "card_distinct_merchant_30d": 0.08112335480039952,
+    "device_distinct_card_30d": 0.02273457393330878,
+    "card_implied_kmh_since_last_txn": 0.031071854688463164,
+    "is_cross_border": 0.0,
+    "is_high_risk_mcc": 0.0,
+    "graph_component_fraud_rate": 0.0,
+    "te_merchant_id": 9.396745272655906,
+    "hour_sin": 4.1496690698693355,
+    "risk_score": 0.03416352417603487
+  }
+}

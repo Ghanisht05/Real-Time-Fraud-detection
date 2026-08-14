@@ -1,0 +1,18 @@
+# Candidate policy for the backtest harness:
+#   `make backtest POLICY=configs/policy_v2.yaml`
+#
+# The change under test: promote the challenger to champion and loosen the
+# review capacity, on the theory that more manual review pays for itself.
+# The counterfactual report says whether it actually does.
+version: policy_v2
+
+champion: lgbm_v1
+challenger: logreg_v1
+
+thresholds: artifacts/thresholds_v2.json
+rules: configs/rules_v2.yaml
+
+shadow_enabled: true
+reason_codes_enabled: true
+reason_code_top_k: 3
+fallback_decision: REVIEW

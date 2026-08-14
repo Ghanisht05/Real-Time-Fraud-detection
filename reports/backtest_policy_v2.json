@@ -1,0 +1,88 @@
+{
+  "window": {
+    "rows": 274263,
+    "frauds": 1835,
+    "fraud_value": 18909992.55,
+    "start": "2025-03-02 00:00:03.938000+00:00",
+    "end": "2025-03-31 23:59:55.912000+00:00"
+  },
+  "incumbent": {
+    "name": "policy_v1",
+    "review_rate": 0.02117310756463686,
+    "decline_rate": 0.008958554380284617,
+    "fraud_stopped": 1471,
+    "fraud_value_stopped": 18028409.37,
+    "cost_per_txn": -32.27325023364435
+  },
+  "candidate": {
+    "name": "policy_v2",
+    "review_rate": 0.044110944604266705,
+    "decline_rate": 0.016750345471317676,
+    "fraud_stopped": 1491,
+    "fraud_value_stopped": 18108106.17,
+    "cost_per_txn": -28.339914817875552
+  },
+  "delta": {
+    "decisions_changed": 9034,
+    "decisions_changed_pct": 0.03293918610968304,
+    "additional_fraud_caught": 23,
+    "additional_fraud_value_caught": 90044.53,
+    "fraud_newly_missed": 3,
+    "fraud_value_newly_missed": 10347.73,
+    "additional_false_declines": 2221,
+    "false_declines_recovered": 64,
+    "additional_reviews": 6291,
+    "cost_per_txn_delta": 3.933335415768795,
+    "expected_annual_value_delta": -196666770.78843975
+  },
+  "by_typology": [
+    {
+      "fraud_type": "account_takeover",
+      "frauds": 418,
+      "caught_incumbent": 418,
+      "caught_candidate": 418
+    },
+    {
+      "fraud_type": "card_testing",
+      "frauds": 435,
+      "caught_incumbent": 435,
+      "caught_candidate": 435
+    },
+    {
+      "fraud_type": "friendly_fraud",
+      "frauds": 362,
+      "caught_incumbent": 20,
+      "caught_candidate": 27
+    },
+    {
+      "fraud_type": "merchant_collusion",
+      "frauds": 324,
+      "caught_incumbent": 322,
+      "caught_candidate": 322
+    },
+    {
+      "fraud_type": "slow_bleed",
+      "frauds": 296,
+      "caught_incumbent": 276,
+      "caught_candidate": 289
+    }
+  ],
+  "transition_matrix": {
+    "APPROVE": {
+      "APPROVE": 257475,
+      "REVIEW": 96,
+      "DECLINE": 0
+    },
+    "REVIEW": {
+      "APPROVE": 6627,
+      "REVIEW": 5384,
+      "DECLINE": 87
+    },
+    "DECLINE": {
+      "APPROVE": 1897,
+      "REVIEW": 327,
+      "DECLINE": 2370
+    }
+  },
+  "recommendation": "DO NOT SHIP"
+}

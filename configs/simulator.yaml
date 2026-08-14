@@ -1,0 +1,97 @@
+# Synthetic transaction stream.  Everything here is deterministic given `seed`.
+seed: 20240914
+
+population:
+  # ~0.8 transactions per card per day, i.e. an *active* portfolio.  A larger
+  # card count with the same volume makes every velocity feature zero.
+  cards: 9000
+  merchants: 1200
+  ips_per_card_mean: 2.2
+  # Share of cards that behave like high-value spenders.
+  premium_card_share: 0.08
+  # Entity-sharing rates.  These control identity-graph density: push them up
+  # and the graph percolates into one giant component, which is exactly the
+  # failure mode `hub_degree_cap` in configs/features.yaml guards against.
+  shared_device_rate: 0.10
+  shared_email_rate: 0.06
+  nat_ip_rate: 0.03
+
+timeline:
+  start: "2025-01-01T00:00:00Z"
+  days: 90
+
+volume:
+  transactions_per_day: 7000
+  diurnal_peak_hour: 20      # 20:00 UTC-shifted local peak
+  diurnal_amplitude: 0.55    # 0 = flat, 1 = fully sinusoidal
+  weekend_multiplier: 1.15
+  # Legitimate traffic must contain the same *shapes* fraud does, or the model
+  # separates them perfectly and every metric becomes fiction.
+  legit_burst_share: 0.06     # multi-item checkouts, retries, subscription runs
+  legit_travel_share: 0.012    # cardholders who get on a plane
+
+amounts:
+  # Per-card median spend ~ lognormal(mu, sigma); each txn ~ lognormal around it.
+  card_median_mu: 6.9
+  card_median_sigma: 0.55
+  premium_median_mu: 8.6
+  txn_sigma: 0.75
+  max_amount: 500000.0
+
+labels:
+  # A fraud label only becomes usable once the chargeback lands.
+  chargeback_lag_days_min: 7
+  chargeback_lag_days_max: 45
+  # A legitimate transaction is only *confirmed* good once the window closes.
+  good_confirmation_days: 45
+  # Chargeback abuse by the genuine cardholder: a fraud label with no
+  # transactional signature, i.e. irreducible error.  ~20% of disputes.
+  friendly_fraud_rate: 0.0014
+
+fraud:
+  target_rate: 0.006
+  mix:
+    card_testing: 0.40
+    account_takeover: 0.25
+    merchant_collusion: 0.20
+    slow_bleed: 0.15
+  # Fraud mix after the drift injection point (see `make drift`).
+  drift_mix:
+    card_testing: 0.12
+    account_takeover: 0.58
+    merchant_collusion: 0.10
+    slow_bleed: 0.20
+
+typologies:
+  card_testing:
+    min_txns: 6
+    max_txns: 60
+    burst_minutes: 90
+    amount_min: 19.0
+    amount_max: 800.0
+  account_takeover:
+    min_txns: 3
+    max_txns: 12
+    window_hours: 8
+    amount_min: 900.0
+    amount_max: 180000.0
+    # Amounts scale off the victim's own baseline spend, so they overlap the
+    # legitimate upper tail instead of being trivially large.
+    multiplier_min: 2.5
+    multiplier_max: 18.0
+    foreign_share: 0.55
+  merchant_collusion:
+    min_txns: 25
+    max_txns: 120
+    window_days: 9
+    amount_min: 1500.0
+    amount_max: 60000.0
+  slow_bleed:
+    min_txns: 6
+    max_txns: 20
+    window_days: 35
+    # Sits just under the hard velocity/amount rule threshold on purpose.
+    threshold: 5000.0
+    undercut_min: 0.86
+    undercut_max: 0.99
+

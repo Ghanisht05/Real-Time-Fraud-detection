@@ -1,0 +1,66 @@
+# Feature-store semantics.  Both materialisers (DuckDB offline, Redis online)
+# read this file, so a change here changes both paths at once.
+version: features_v1
+
+# All windowed aggregates are computed over cumulative bucket counters:
+#   agg(t) = cum(now) - cum(bucket(t) - W/bucket_seconds)
+# which makes the cost O(1) in the window length instead of O(events).
+# The consequence is that the *left* edge of the window snaps to a bucket
+# boundary; the right edge is exact and open at t.  Both paths implement the
+# identical rule, which is what tests/test_feature_parity.py enforces.
+bucket_seconds: 300
+
+velocity:
+  entities: [card_id, device_id, ip, merchant_id]
+  windows: ["1h", "24h", "7d", "30d"]
+  aggregations: [count, amount_sum, amount_mean]
+
+deviation:
+  # z-score of the current amount against the entity's trailing distribution
+  zscore_window: "30d"
+  ratio_window: "7d"
+  # Guards against divide-by-zero on thin history.
+  std_floor: 1.0
+
+fanout:
+  # (entity, counted_entity, window) -> distinct count, exact sliding window
+  pairs:
+    - [device_id, card_id, "30d"]
+    - [card_id, device_id, "30d"]
+    - [card_id, merchant_id, "30d"]
+    - [card_id, ip, "7d"]
+    - [ip, card_id, "7d"]
+
+recency:
+  entities: [card_id, device_id]
+
+graph:
+  # Bipartite identity graph over these keys, rebuilt daily over a rolling window.
+  nodes: [card_id, device_id, email_id, ip]
+  window: "30d"
+  # Serving reads a published daily snapshot; intraday edges are staged and
+  # applied at the next rebuild.  This is what keeps offline and online equal.
+  snapshot_cadence: "1d"
+  # A component's fraud rate may only use labels whose chargeback has landed.
+  respect_label_lag: true
+  two_hop_cap: 5000
+  # Entity nodes above this degree (shared NAT IP blocks, kiosk devices) are
+  # dropped before labelling; without it one hub merges half the portfolio
+  # into a single component and the feature becomes noise.
+  hub_degree_cap: 50
+
+target_encoding:
+  columns: [merchant_id, mcc, email_domain, billing_country]
+  # Smoothing: te = (sum_y + prior * m) / (n + m)
+  smoothing: 50.0
+  # Out-of-fold encoding on the training window, by contiguous time blocks.
+  n_time_folds: 5
+  min_count: 1
+
+raw:
+  # Passed to the model as-is (after encoding).
+  numeric: [amount]
+  derived_flags: [is_cross_border, is_night, is_new_card, is_high_risk_mcc]
+  categorical: [channel, entry_mode]
+
+high_risk_mcc: ["5967", "7995", "6051", "5122", "4816"]

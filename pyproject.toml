@@ -1,0 +1,117 @@
+[project]
+name = "fraud-engine"
+version = "0.1.0"
+description = "Real-time fraud detection and risk decisioning engine"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "numpy>=1.26,<2.1",
+    "pandas>=2.2",
+    "pyarrow>=16.0",
+    "duckdb>=1.0",
+    "scikit-learn>=1.5",
+    "lightgbm>=4.4",
+    "shap>=0.46",
+    "networkx>=3.3",
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    "httpx>=0.27",
+    "redis>=5.0",
+    "fakeredis>=2.23",
+    "structlog>=24.1",
+    "prometheus-client>=0.20",
+    "orjson>=3.10",
+    "pyyaml>=6.0",
+    "matplotlib>=3.9",
+    "mlflow>=2.14",
+    "streamlit>=1.36",
+    "plotly>=5.22",
+    "confluent-kafka>=2.4",
+    "tabulate>=0.9",  # pandas .to_markdown() for the generated reports
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "mypy>=1.10",
+    "ruff>=0.5",
+    "types-PyYAML>=6.0",
+    "pandas-stubs>=2.2",
+]
+loadtest = ["locust>=2.29"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# The spec fixes the on-disk layout (src/features, src/policy, ...), so each
+# subsystem is its own top-level package rather than one nested namespace.
+[tool.hatch.build.targets.wheel]
+packages = [
+    "src/core",
+    "src/data",
+    "src/bus",
+    "src/simulator",
+    "src/features",
+    "src/training",
+    "src/serving",
+    "src/policy",
+    "src/monitoring",
+    "src/backtest",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["slow: end-to-end tests that materialise features over a full dataset"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+files = ["src"]
+strict = true
+namespace_packages = true
+explicit_package_bases = true
+warn_unreachable = true
+disallow_any_generics = true
+
+[[tool.mypy.overrides]]
+module = [
+    "lightgbm.*",
+    "shap.*",
+    "sklearn.*",
+    "duckdb.*",
+    "mlflow.*",
+    "networkx.*",
+    "confluent_kafka.*",
+    "fakeredis.*",
+    "matplotlib.*",
+    "streamlit.*",
+    "plotly.*",
+    "scipy.*",
+    "joblib.*",
+]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "C4", "SIM", "RUF"]
+ignore = [
+    "E501",  # line length is handled by the formatter
+    "B008",  # FastAPI dependency injection uses calls in defaults
+    "N803", "N806",  # X / y are the conventional names for matrices
+    "UP042",  # `str, Enum` is deliberate: pydantic and JSON round-tripping rely on it
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
